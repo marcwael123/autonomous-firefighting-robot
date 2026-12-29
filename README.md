@@ -12,22 +12,103 @@ The project explores how a small controller can coordinate navigation, aiming an
 
 ## System architecture
 
+The Mega reads the flame array first. A peak above 300 stops the chassis and starts the alarm and spray sequence. Only the navigation branch reads the ultrasonic sensors.
+
 ```mermaid
 flowchart TD
-    IR["5 flame channels"] --> MCU
-    US["3 ultrasonic sensors"] --> MCU
-    subgraph Mega["Arduino Mega 2560"]
-        MCU["Sensor acquisition"] --> Priority{"Peak above 300?"}
-        Priority -->|Yes| Aim["Select strongest sector"]
-        Priority -->|No| Nav["Compare distances"]
+    subgraph Sensors["Sensor layer"]
+        FLAME["5 analog flame channels"]
+        US["3 ultrasonic sensors"]
     end
-    Nav --> Bridge["L298N + motors"]
-    Aim -->|Stop| Bridge
-    Aim --> Turret["Pan and tilt"]
-    Aim --> Relay["Relay + pump"]
-    MCU --> LCD["LCD + serial"]
-    Aim --> Alarm["LEDs + buzzer"]
+
+    subgraph MCU["Arduino Mega 2560"]
+        ACQ["Read flame array"] --> CHK{"Peak > 300?"}
+        CHK -->|Yes| AIM["Stop and select strongest sector"]
+        CHK -->|No| RANGE["Read front, left and right"]
+        RANGE --> NAV["Compare distances and select motion"]
+    end
+
+    subgraph Outputs["Actuation and feedback"]
+        DRV["L298N + DC motors"]
+        TURRET["Pan and tilt servos"]
+        PUMP["Active-low pump relay"]
+        SIGNALS["LEDs + buzzer"]
+        UI["16x2 LCD + serial"]
+    end
+
+    FLAME --> ACQ
+    US --> RANGE
+    AIM -->|Stop| DRV
+    AIM --> TURRET
+    AIM --> PUMP
+    AIM --> SIGNALS
+    AIM --> UI
+    NAV --> DRV
+    NAV -->|Center| TURRET
 ```
+
+<details>
+<summary>Proposed V2 architecture with obstacle priority and independent pump protection</summary>
+
+This design would check clearance before approaching a target. It requires new firmware and verified power hardware. The current sketch has no approach mode, range check before spraying or independent pump cutoff.
+
+```mermaid
+flowchart TD
+    subgraph Sensors["Sensor layer"]
+        FLAME["5-channel flame array"]
+        US["3 ultrasonic sensors"]
+    end
+
+    subgraph MCU["Arduino Mega 2560"]
+        ACQ["Acquire sensor readings"] --> SAFE{"Front clearance valid?"}
+        SAFE -->|No| STOP["Stop and inhibit pump"]
+        SAFE -->|Yes| CHK{"Flame peak > 300?"}
+        CHK -->|No| NAV["Compare distances and turn"]
+        CHK -->|Yes| FLM["Select sector and check target range"]
+        FLM --> STATE["Approach, extinguish or stop"]
+        NAV --> STATE
+        STOP --> STATE
+    end
+
+    subgraph Actuators["Actuation and feedback"]
+        DRV["L298N + motors"]
+        TURRET["Pan and tilt"]
+        PUMP["Relay + pump"]
+        SIGNALS["LEDs + buzzer"]
+        UI["LCD + serial"]
+    end
+
+    FLAME --> ACQ
+    US --> ACQ
+    STATE --> DRV
+    STATE --> TURRET
+    STATE --> PUMP
+    STATE --> SIGNALS
+    STATE --> UI
+
+    subgraph Power["Proposed power and protection"]
+        BAT["Battery pack"]
+        REG["Regulated logic supply"]
+        AUX["Separate servo supply"]
+        CUT["Default-off circuit and independent cutoff"]
+        ISO["Flyback protection and decoupling"]
+    end
+
+    BAT --> REG
+    BAT --> AUX
+    BAT --> CUT
+    BAT -.-> DRV
+    REG -.-> MCU
+    REG -.-> Sensors
+    AUX -.-> TURRET
+    CUT -.-> PUMP
+    ISO -.-> PUMP
+    ISO -.-> DRV
+```
+
+Dashed lines show power or protection connections. Use a common signal reference for non-isolated circuits. See [power and safety](docs/safety_and_power.md) for design checks.
+
+</details>
 
 ## What the firmware does
 
