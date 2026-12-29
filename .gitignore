@@ -1,0 +1,27 @@
+# Arduino build products
+build/
+*.hex
+*.elf
+*.eep
+*.bin
+*.o
+*.a
+*.map
+*.d
+*.lst
+*.uf2
+*.ino.cpp
+compile_commands.json
+
+# Local tooling and configuration
+.arduino/
+.vscode/
+.idea/
+.env
+.env.*
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
