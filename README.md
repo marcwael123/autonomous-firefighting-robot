@@ -4,7 +4,22 @@
 
 An Arduino Mega 2560 controls a mobile robot that reacts to obstacles and gives suspected flames priority over driving. Five infrared channels select a direction for a pan-tilt water turret. Three ultrasonic sensors guide the chassis between detections.
 
-<img src="assets/images/robot.jpg" width="420" alt="Front view of the red robot chassis with its five-channel sensor board, ultrasonic sensors and elevated water turret">
+<img src="assets/images/robot.jpg" width="350" alt="Front view of the red robot chassis with its five-channel sensor board, ultrasonic sensors and elevated water turret">
+<img src="assets/images/left-profile.jpg" width="450" alt="Side view showing the water tank, tubing and turret">
+
+<details>
+<summary>More views of the robot</summary>
+
+<img src="assets/images/front.jpg" width="260" alt="Robot front view">
+<img src="assets/images/front-quarter.jpg" width="260" alt="Robot front quarter view">
+<img src="assets/images/front-angle.jpg" width="260" alt="Robot front angle view">
+<img src="assets/images/right-profile.jpg" width="260" alt="Robot right profile view">
+<img src="assets/images/overhead.jpg" width="260" alt="Robot overhead view">
+<img src="assets/images/front-low.jpg" width="260" alt="Robot front low view">
+<img src="assets/images/front-detail.jpg" width="260" alt="Robot front detail view">
+<img src="assets/images/turret-angle.jpg" width="260" alt="Robot turret angle view">
+
+</details>
 
 The project explores how a small controller can coordinate navigation, aiming and a pump using limited sensor data. The main engineering challenge is deciding when a reading is trustworthy enough to move or spray.
 
