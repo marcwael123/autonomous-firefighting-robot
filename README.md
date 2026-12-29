@@ -76,14 +76,7 @@ arduino-cli board list
 3. Verify and upload. The sketch begins autonomous operation after the startup delay. Open the serial monitor at 9600 baud.
 4. Follow the [calibration procedure](docs/flame_detection.md#calibration-procedure) and [bench checklist](docs/testing.md#pending-bench-checks) before enabling the pump.
 
-## Validation and limitations
 
-The Mega build passed. A host simulation checked threshold boundaries, all five pan presets, relay sequencing and obstacle turns. Physical performance and extinguishing effectiveness remain unverified.
-
-- **Missing echo.** A front timeout becomes 999 and selects forward motion. Reversing also lacks rear clearance sensing.
-- **Blocking control.** The controller cannot interrupt a sweep or a timed turn to act on a new reading. A persistent signal can restart spraying indefinitely.
-- **Directional uncertainty.** Infrared intensity gives a coarse horizontal sector. The controller has no measured range or elevation for the flame.
-- **Reactive motion.** The robot has no map, heading feedback or deadlock detection.
 
 ## Next iteration
 
