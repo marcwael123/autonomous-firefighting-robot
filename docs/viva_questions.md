@@ -16,10 +16,6 @@ The highest reading above 300 selects one of five pan angles. The chassis stops.
 
 D4 LOW requests pump operation. HIGH requests shutdown. A normal cycle includes 900 ms of sweep delays. Verify the relay during reset and isolate actuator power from logic. An independent cutoff would protect against a stalled controller.
 
-## 5. Failure modes and improvements
-
-Missing echoes, reflections and ambient infrared can produce incorrect decisions. Prioritize safe handling of unknown distance, non-blocking sensor checks and independent shutdown.
-
 ## 6. Technical defense
 
 **Can the robot escape every dead end?** No. It has no path history or progress estimate. Two similar obstacles can cause repeated turns. Encoders and heading history could identify repeated maneuvers and trigger a bounded recovery.
